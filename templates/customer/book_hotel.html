@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Book Hotel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+        
+        .booking-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .hotel-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .hotel-name {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+        
+        .hotel-location {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .booking-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+        
+        .form-control {
+            border-radius: 8px;
+            border: 2px solid #e9ecef;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+        }
+        
+        .price-info {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border-radius: 8px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .price-per-night {
+            font-size: 1.1rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+        }
+        
+        .total-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #28a745;
+            margin-bottom: 0.5rem;
+        }
+        
+        .price-breakdown {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 0.5rem;
+        }
+        
+        .btn-primary-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary-custom {
+            background: #6c757d;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: bold;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary-custom:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        
+        .date-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        
+        .input-group {
+            position: relative;
+        }
+        
+        .input-icon {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+            z-index: 10;
+        }
+        
+        .guests-info {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 1rem;
+            margin-top: 0.5rem;
+        }
+        
+        .alert-info {
+            border-left: 4px solid #17a2b8;
+            background: #d1ecf1;
+            border-radius: 8px;
+        }
+        
+        @media (max-width: 768px) {
+            .date-inputs {
+                grid-template-columns: 1fr;
+            }
+            
+            .hotel-name {
+                font-size: 1.5rem;
+            }
+            
+            .booking-card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container mt-4">
+    <div class="booking-container">
+        <div class="hotel-header">
+            <h1 class="hotel-name">
+                <i class="fas fa-hotel me-3"></i>
+                {{ hotel[1] }}
+            </h1>
+            <p class="hotel-location">
+                <i class="fas fa-map-marker-alt me-2"></i>
+                {{ hotel[2] if hotel|length > 2 else 'Location not specified' }}
+            </p>
+        </div>
+        
+        <div class="booking-card">
+            <h3 class="mb-4">
+                <i class="fas fa-calendar-check me-2"></i>
+                Booking Details
+            </h3>
+            
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle me-2"></i>
+                <strong>Hotel Information:</strong> Price per night: ${{ hotel[2] if hotel|length > 2 else hotel[4] if hotel|length > 4 else '0' }} | 
+                Available rooms: {{ hotel[7] if hotel|length > 7 else hotel[5] if hotel|length > 5 else 'N/A' }}
+            </div>
+            
+            <form method="POST" oninput="calculateTotalPrice()">
+                <input type="hidden" id="price_per_night" value="{{ hotel[4] if hotel|length > 4 else hotel[2] if hotel|length > 2 else '0' }}">
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <label for="check_in" class="form-label">
+                            <i class="fas fa-calendar-alt me-2"></i>
+                            Check-in Date
+                        </label>
+                        <div class="input-group">
+                            <input type="date" class="form-control" id="check_in" name="check_in" required>
+                            <i class="fas fa-sign-in-alt input-icon"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="check_out" class="form-label">
+                            <i class="fas fa-calendar-alt me-2"></i>
+                            Check-out Date
+                        </label>
+                        <div class="input-group">
+                            <input type="date" class="form-control" id="check_out" name="check_out" required>
+                            <i class="fas fa-sign-out-alt input-icon"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label for="guests" class="form-label">
+                        <i class="fas fa-users me-2"></i>
+                        Number of Guests
+                    </label>
+                    <input type="number" class="form-control" id="guests" name="guests" min="1" max="{{ hotel[5] if hotel|length > 5 else hotel[3] if hotel|length > 3 else '10' }}" required>
+                    <div class="guests-info">
+                        <small class="text-muted">
+                            <i class="fas fa-info-circle me-1"></i>
+                            Maximum {{ hotel[5] if hotel|length > 5 else hotel[3] if hotel|length > 3 else '10' }} guests allowed per booking
+                        </small>
+                    </div>
+                </div>
+                
+                <div class="price-info">
+                    <div class="price-per-night">
+                        <i class="fas fa-moon me-2"></i>
+                        Price per night: ${{ hotel[4] if hotel|length > 4 else hotel[2] if hotel|length > 2 else '0' }}
+                    </div>
+                    <div class="total-price">
+                        <i class="fas fa-calculator me-2"></i>
+                        Total Price: <span id="total_price">$0.00</span>
+                    </div>
+                    <div class="price-breakdown" id="price_breakdown">
+                        Select dates and guests to calculate total
+                    </div>
+                </div>
+                
+                <div class="d-flex gap-3 justify-content-center">
+                    <button type="submit" class="btn btn-primary-custom">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Confirm Booking
+                    </button>
+                    <a href="{{ url_for('customer.view_hotels') }}" class="btn btn-secondary-custom text-decoration-none">
+                        <i class="fas fa-times me-2"></i>
+                        Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function calculateTotalPrice() {
+    const pricePerNight = parseFloat(document.getElementById('price_per_night').value);
+    const guests = parseInt(document.getElementById('guests').value) || 0;
+    const checkInValue = document.getElementById('check_in').value;
+    const checkOutValue = document.getElementById('check_out').value;
+    
+    if (!checkInValue || !checkOutValue) {
+        document.getElementById('total_price').textContent = "$0.00";
+        document.getElementById('price_breakdown').textContent = "Select dates and guests to calculate total";
+        return;
+    }
+    
+    const checkIn = new Date(checkInValue);
+    const checkOut = new Date(checkOutValue);
+    const today = new Date();
+    
+    // Set today to start of day for comparison
+    today.setHours(0, 0, 0, 0);
+    
+    // Validate dates
+    if (checkIn < today) {
+        document.getElementById('total_price').textContent = "Invalid dates";
+        document.getElementById('price_breakdown').textContent = "Check-in date cannot be in the past";
+        return;
+    }
+    
+    if (checkOut <= checkIn) {
+        document.getElementById('total_price').textContent = "Invalid dates";
+        document.getElementById('price_breakdown').textContent = "Check-out must be after check-in";
+        return;
+    }
+    
+    const oneDay = 24 * 60 * 60 * 1000;
+    const nights = Math.round((checkOut - checkIn) / oneDay);
+    
+    if (!isNaN(nights) && nights > 0 && guests > 0) {
+        const total = nights * pricePerNight * guests;
+        document.getElementById('total_price').textContent = "$" + total.toFixed(2);
+        document.getElementById('price_breakdown').innerHTML = 
+            `<i class="fas fa-info-circle me-1"></i>${nights} night${nights > 1 ? 's' : ''} × ${guests} guest${guests > 1 ? 's' : ''} × $${pricePerNight} = $${total.toFixed(2)}`;
+    } else {
+        document.getElementById('total_price').textContent = "$0.00";
+        document.getElementById('price_breakdown').textContent = "Please enter valid dates and number of guests";
+    }
+}
+
+// Set minimum date to today
+document.addEventListener('DOMContentLoaded', function() {
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('check_in').setAttribute('min', today);
+    document.getElementById('check_out').setAttribute('min', today);
+    
+    // Update checkout min date when checkin changes
+    document.getElementById('check_in').addEventListener('change', function() {
+        const checkInDate = this.value;
+        const checkOutField = document.getElementById('check_out');
+        if (checkInDate) {
+            const nextDay = new Date(checkInDate);
+            nextDay.setDate(nextDay.getDate() + 1);
+            checkOutField.setAttribute('min', nextDay.toISOString().split('T')[0]);
+        }
+    });
+});
+</script>
+</body>
+</html>
